@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>الكتب المتاحة | كتابية الكويت</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="nav-container">
+      <div class="logo">كِتابيَــة الكويت</div>
+      <div class="nav-links">
+        <a href="index.html">الرئيسية</a>
+        <a href="books.html">الكتب</a>
+        <a href="sell.html">بيع كتاب</a>
+        <a href="how.html">كيف يعمل</a>
+        <a href="commission.html">العمولة</a>
+        <a href="pay.html">الدفع</a>
+        <button id="langToggle">English</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Books Section -->
+  <section class="section" id="books">
+    <h2 class="lang-ar">الكتب المتاحة حالياً</h2>
+    <h2 class="lang-en">Currently Available Books</h2>
+
+    <p class="lang-ar">هذه الكتب يتم تحميلها تلقائياً من Google Sheet.</p>
+    <p class="lang-en">These books are automatically loaded from Google Sheets.</p>
+
+    <div id="booksContainer" class="card-grid">
+      <!-- Dynamic book cards will appear here -->
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p class="lang-ar">© 2024 كتابية الكويت. جميع الحقوق محفوظة.</p>
+    <p class="lang-en">© 2024 Kitabiya Kuwait. All rights reserved.</p>
+  </footer>
+
+  <!-- Language Toggle -->
+  <script src="assets/js/script.js"></script>
+
+  <!-- Load Books From Google Sheet -->
+<script>
+  const SHEET_ID = "16zpuGMKSyOlK1bnAXu9mhFAHIAvAPhfcZty-Yf-i_ao";
+  const URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`;
+
+  function convertDriveImage(url) {
+    if (!url) return "";
+
+    // extract Google Drive image file ID
+    let match = url.match(/[-\w]{25,}/);
+    if (!match) return "";
+
+    let fileId = match[0];
+
+    return `https://drive.google.com/uc?export=view&id=${fileId}`;
+  }
+
+  fetch(URL)
+    .then(res => res.text())
+    .then(data => {
+      let json = JSON.parse(data.substring(47, data.length - 2));
+      let rows = json.table.rows;
+
+      let container = document.getElementById("booksContainer");
+      container.innerHTML = "";
+
+      rows.forEach(r => {
+
+        let title = r.c[2]?.v || "بدون عنوان";
+        let author = r.c[3]?.v || "غير معروف";
+        let price = r.c[4]?.v || "—";
+        let condition = r.c[5]?.v || "";
+        let city = r.c[6]?.v || "";
+        let imageURL = convertDriveImage(r.c[7]?.v || "");
+        let whatsapp = r.c[8]?.v || "";
+
+        let badgeAr = "متاح";
+        let badgeEn = "Available";
+
+        let imageTag = imageURL
+          ? `<img src="${imageURL}" style="width:100%;border-radius:10px;margin-bottom:12px;" />`
+          : `<div style="background:#eee;height:180px;border-radius:10px"></div>`;
+
+        let card = `
+          <article class="card">
+
+            ${imageTag}
+
+            <span class="badge lang-ar">${badgeAr}</span>
+            <span class="badge lang-en">${badgeEn}</span>
+
+            <h3>${title}</h3>
+
+            <p class="lang-ar">✍️ المؤلف: ${author}</p>
+            <p class="lang-en">✍️ Author: ${author}</p>
+
+            <p class="lang-ar">💰 السعر: ${price} دينار</p>
+            <p class="lang-en">💰 Price: ${price} KWD</p>
+
+            <p class="lang-ar">📘 الحالة: ${condition}</p>
+            <p class="lang-en">📘 Condition: ${condition}</p>
+
+            <p class="lang-ar">🏙 المدينة: ${city}</p>
+            <p class="lang-en">🏙 City: ${city}</p>
+
+            <p class="lang-ar">📞 واتساب: 
+              <a href="https://wa.me/${whatsapp}" target="_blank">${whatsapp}</a>
+            </p>
+            <p class="lang-en">📞 WhatsApp: 
+              <a href="https://wa.me/${whatsapp}" target="_blank">${whatsapp}</a>
+            </p>
+          </article>
+        `;
+
+        container.innerHTML += card;
+      });
+    });
+</script>
+
+
+
+
+</body>
+</html>
